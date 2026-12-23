@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A line through two stars | WonderOrbits</title>
+<meta name="description" content="Move the slope and the intercept until the line passes through both stars.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='9' fill='%23ffc83d'/%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231b2350' stroke-width='2.5'/%3E%3Ccircle cx='31' cy='9' r='5' fill='%23ff8552'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="stars">
+<header>
+  <a class="brand" href="../index.html"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#ffc83d"/><circle cx="20" cy="20" r="16" fill="none" stroke="#1b2350" stroke-width="2.5"/><circle cx="31" cy="9" r="5" fill="#ff8552"/></svg>WonderOrbits</a>
+  <nav aria-label="Main"><a href="../index.html#ages">All ages</a><a href="../about.html">For grown-ups</a></nav>
+</header>
+<main>
+<p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">Stars</a></p>
+<h1>A line through two stars</h1>
+<p>Move the slope and the intercept until the line passes through both stars.</p>
+<div class="stage">
+<div class="two"><svg id="g" viewBox="-7 -7 14 14" role="img" aria-label="Coordinate grid with two stars and your line"></svg>
+<div><p class="say" id="eq"></p>
+<label for="m">Slope, m</label><input type="range" id="m" min="-3" max="3" step="0.5" value="0">
+<label for="b">Intercept, b</label><input type="range" id="b" min="-5" max="5" step="1" value="0">
+<p id="say" aria-live="polite" style="min-height:5em"></p>
+<div class="row"><button id="next">New stars</button><button class="quiet" id="hint">Hint</button></div></div></div>
+</div>
+<h2>Away from the screen</h2>
+<p>Measure the rise and run of a few stairs, then work out the slope. Compare it with a wheelchair ramp. In the US, a ramp’s slope is usually at most 1/12.</p>
+</main>
+<footer>WonderOrbits is free. It has no ads, no accounts and no tracking.</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+let P, Q, M, B;
+const num = (n) => String(n).replace("-", "−");
+function line(m, b) { return "y = " + num(m) + "x " + (b < 0 ? "− " + -b : "+ " + b); }
+function draw() {
+  const m = +$("m").value, b = +$("b").value;
+  let s = "";
+  for (let i = -6; i <= 6; i++) s += `<path d="M${i} -7V7M-7 ${i}H7" stroke="${i ? "#cbd6ea" : "#1b2350"}" stroke-width="${i ? 0.03 : 0.07}"/>`;
+  for (const i of [-5, 5]) s += `<text x="${i}" y=".7" font-size=".6" text-anchor="middle" fill="#525a80">${num(i)}</text><text x="-.2" y="${-i + 0.2}" font-size=".6" text-anchor="end" fill="#525a80">${num(i)}</text>`;
+  s += `<path d="M-7 ${7 * m - b}L7 ${-7 * m - b}" stroke="#2348b8" stroke-width=".14"/>`;
+  for (const [x, y] of [P, Q]) {
+    const pts = Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 0.24 : 0.55, t = Math.PI * k / 5; return (x + r * Math.sin(t)).toFixed(2) + "," + (-y - r * Math.cos(t)).toFixed(2); });
+    s += `<polygon points="${pts.join(" ")}" fill="#ffc83d" stroke="#1b2350" stroke-width=".07"/>`;
+  }
+  $("g").innerHTML = s; $("eq").textContent = line(m, b);
+  const hits = [P, Q].filter(([x, y]) => y === m * x + b).length;
+  $("say").textContent = hits === 2 ? "Connected! " + line(m, b) + " goes through both stars." : hits === 1 ? "One star down. Keep that one and adjust to reach the other." : "The stars are at (" + num(P[0]) + ", " + num(P[1]) + ") and (" + num(Q[0]) + ", " + num(Q[1]) + ").";
+}
+function start() {
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  for (;;) {
+    M = r(-6, 6) / 2; B = r(-5, 5);
+    const xs = []; for (let x = -6; x <= 6; x++) { const y = M * x + B; if (M && Number.isInteger(y) && Math.abs(y) <= 6) xs.push(x); }
+    const x1 = xs[r(0, xs.length - 1)], x2 = xs[r(0, xs.length - 1)];
+    if (xs.length > 1 && x2 - x1 >= 2) { P = [x1, M * x1 + B]; Q = [x2, M * x2 + B]; break; }
+  }
+  $("m").value = 0; $("b").value = 0; draw();
+}
+$("m").oninput = $("b").oninput = draw; $("next").onclick = start;
+$("hint").onclick = () => { $("say").textContent = "From the left star to the right star, y changes by " + num(Q[1] - P[1]) + " while x changes by " + (Q[0] - P[0]) + ". Slope is the first number divided by the second."; };
+start();
+</script>
+</body>
+</html>

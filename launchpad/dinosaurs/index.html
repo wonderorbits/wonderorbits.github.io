@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tap the dinosaurs | WonderOrbits</title>
+<meta name="description" content="A full-screen dinosaur toy for toddlers. Tap a T. rex, Triceratops, Stegosaurus, Brachiosaurus and other prehistoric animals to make them roar, do a trick and say their name in Mandarin Chinese and English. Erupt a volcano, hatch an egg, stamp footprints, and tap the sun to turn day into night. A child lock hides the other buttons until a grown-up holds the padlock. Works with touch, a mouse or any keyboard key. Bright cartoon jungle, a cause-and-effect baby game with no score and no reading needed.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Fredoka;src:url(../../assets/fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+#tools .site-home{display:block;width:48px;height:48px;border-radius:50%;background:#fff;padding:11px;touch-action:manipulation}
+#tools .site-home:focus-visible{outline:5px solid #ffd23c}
+.locked .site-home{display:none!important}.mouse .site-home{cursor:none}
+</style>
+<style>
+:root{color-scheme:light;--ink:#3b1f3a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#5fb04c}
+body{font:600 17px/1.2 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus{outline:none}button:focus-visible{outline:5px solid #fff;outline-offset:4px;border-radius:24px}
+svg{display:block;width:100%;height:100%;overflow:visible}
+#land{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:pointer;background:linear-gradient(#43bfe0,#ffe3b0 38%)}
+#land>*{position:absolute}
+.fill{inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes step{from{transform:rotate(-15deg)}to{transform:rotate(15deg)}}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.35)}}
+@keyframes wag{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+.leg{transform-box:fill-box;transform-origin:50% 0}
+.go .leg{animation:step .55s ease-in-out infinite alternate}.go .leg.b{animation-direction:alternate-reverse}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .6s ease-in-out infinite alternate}
+.tail{transform-box:fill-box;transform-origin:100% 60%;animation:wag 1.1s ease-in-out infinite alternate}
+.wide{opacity:0}.roar .wide{opacity:1}.roar .shut{opacity:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="land">
+<style>
+#volcano{left:56%;top:17%;height:23%;aspect-ratio:3/2;max-width:none;transform:translateX(-50%)}
+#hills{top:26%;height:16%;bottom:auto}
+#river{left:0;right:0;top:38%;height:13%;background:linear-gradient(#5fd0e6,#2b9fd0);overflow:hidden;pointer-events:none}
+#river svg{width:calc(100% + 400px);animation:drift 9s linear infinite}
+#ground{top:48%;height:52%;bottom:auto}
+#dark{inset:0;background:linear-gradient(#0c1450,#20195c 50%,#0c1f3e);opacity:0;transition:opacity 1.2s;pointer-events:none}
+.night #dark{opacity:.72}
+#sun{left:4%;top:max(8px,1.5%);width:clamp(64px,13vmin,110px);aspect-ratio:1;z-index:6}
+#sun .moon,.night #sun .day{opacity:0}.night #sun .moon{opacity:1}
+#land .palm{pointer-events:none;width:auto;height:44%;aspect-ratio:3/5;z-index:5}
+@media(orientation:portrait){#land .palm{height:34%}#volcano{top:22%;height:18%}}
+</style>
+<button id="volcano" aria-label="Volcano"><svg viewBox="0 0 300 200"><path fill="#8d5a86" d="M0 200C70 170 96 70 118 34H182C204 70 230 170 300 200Z"/><path fill="#734771" d="M150 34H182C204 70 230 170 300 200H170C190 140 160 90 150 34Z"/><path fill="#ff6a2b" d="M116 36Q150 20 184 36C190 50 194 62 200 74 192 84 186 66 178 66 170 66 174 104 162 104 150 104 156 74 146 72 136 70 138 90 126 88 116 86 114 72 104 70 110 56 112 46 116 36Z"/><ellipse cx="150" cy="35" rx="34" ry="8" fill="#ffc53d"/><circle cx="136" cy="122" r="6" fill="#3b1f3a"/><circle cx="168" cy="122" r="6" fill="#3b1f3a"/><path d="M142 136q10 10 20 0" fill="none" stroke="#3b1f3a" stroke-width="5" stroke-linecap="round"/></svg></button>
+<svg id="hills" class="fill" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#a5cf7c" d="M0 90C200 10 360 40 520 110S900 190 1100 90 1440 20 1600 80V200H0Z"/><path fill="#82bd62" d="M0 150C220 90 420 110 640 150S1100 120 1300 130 1500 110 1600 120V200H0Z"/></svg>
+<div id="river"><svg aria-hidden="true"><defs><pattern id="rp" width="200" height="60" patternUnits="userSpaceOnUse"><path fill="none" stroke="#d6f6ff" stroke-width="4" stroke-linecap="round" opacity=".7" d="M20 18q18-10 36 0t36 0M120 46q14-8 28 0t28 0"/></pattern></defs><rect width="100%" height="100%" fill="url(#rp)"/></svg></div>
+<svg id="ground" class="fill" viewBox="0 0 1600 600" preserveAspectRatio="none" aria-hidden="true"><path fill="#f3d58a" d="M0 26C300 0 520 40 800 22S1300 4 1600 30V600H0Z"/><path fill="#a4d95e" d="M0 50C300 24 520 66 800 46S1300 28 1600 54V600H0Z"/><path fill="#84c653" d="M0 250C360 190 620 270 900 240S1400 200 1600 240V600H0Z"/><path fill="#5fb04c" d="M0 450C300 410 700 470 1000 440S1440 420 1600 450V600H0Z"/></svg>
+<svg class="palm" style="left:-4%;top:16%" viewBox="0 0 180 300" aria-hidden="true"><path fill="#a8693f" d="M74 300C88 220 84 150 70 90L88 86C106 150 112 220 108 300Z"/><g fill="#2f9a56"><path d="M80 90C40 50 6 60-10 96 20 84 50 88 80 90ZM80 90C70 40 30 16 0 24 34 40 56 60 80 90ZM80 90C120 40 160 50 184 86 150 76 116 82 80 90Z"/></g><g fill="#46bb68"><path d="M80 90C84 36 116 6 150 14 120 34 104 56 80 90ZM80 90C44 96 22 120 20 156 40 126 60 108 80 90ZM80 90C120 96 146 118 150 152 126 126 104 106 80 90Z"/></g><circle cx="74" cy="98" r="10" fill="#7a4526"/><circle cx="92" cy="100" r="10" fill="#8d5330"/></svg>
+<svg class="palm" style="right:-7%;top:12%" viewBox="0 0 180 300" aria-hidden="true"><path fill="#99603a" d="M108 300C94 220 96 150 108 90L90 86C74 150 70 220 74 300Z"/><g fill="#2f9a56"><path d="M98 90C58 50 24 60 8 96 38 84 68 88 98 90ZM98 90C138 40 170 50 200 86 168 76 134 82 98 90Z"/></g><g fill="#46bb68"><path d="M98 90C88 40 48 16 18 24 52 40 74 60 98 90ZM98 90C102 36 134 6 168 14 138 34 122 56 98 90ZM98 90C62 96 40 120 38 156 58 126 78 108 98 90Z"/></g></svg>
+<div id="dark"></div>
+<button id="sun" aria-label="Sun and moon"><svg viewBox="0 0 100 100"><g class="day"><g stroke="#ff9d1f" stroke-width="8" stroke-linecap="round"><path d="M50 5v8M50 87v8M5 50h8M87 50h8M18 18l6 6M76 76l6 6M18 82l6-6M76 24l6-6"/></g><circle cx="50" cy="50" r="30" fill="#ffd23c"/><circle cx="40" cy="47" r="4" fill="#3b1f3a"/><circle cx="60" cy="47" r="4" fill="#3b1f3a"/><path d="M40 57q10 10 20 0" fill="none" stroke="#3b1f3a" stroke-width="4" stroke-linecap="round"/></g><g class="moon"><path fill="#fff2b8" d="M62 12A40 40 0 1 0 90 66 34 34 0 0 1 62 12Z"/><path d="M34 54q6 6 12 0M52 72q-8 6-14 0" fill="none" stroke="#3b1f3a" stroke-width="4" stroke-linecap="round"/></g></svg></button>
+
+<style>
+.d{left:0;top:0;will-change:transform;pointer-events:none}
+.d svg *{pointer-events:auto}
+.d>div{width:100%;height:100%}
+#egg{left:86%;bottom:2.5%;width:clamp(74px,16vmin,130px);aspect-ratio:10/11;transform:translateX(-50%);z-index:120}
+#egg .top,#egg .baby{transition:transform .45s cubic-bezier(.3,1.7,.5,1)}
+#egg .baby{transform:translateY(46px)}
+#egg.open .baby{transform:none}#egg.open .top{transform:translateY(-48px) rotate(-9deg)}
+#egg .top{transform-origin:50px 50px}
+#word{left:0;right:0;top:3%;margin:0;padding:0 12px;text-align:center;font-size:clamp(46px,13vmin,100px);line-height:1.05;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;pointer-events:none;transition:opacity .4s;z-index:140}
+@media(orientation:portrait){#word{top:10%}}
+#word span{display:block}#word [lang=en]{font-size:.66em;margin-top:.12em}
+#word [lang=zh-CN]{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;font-weight:800;-webkit-text-stroke-width:.14em}
+#fx{z-index:130}
+#tools{right:12px;top:10px;display:flex;gap:10px;z-index:150}
+#tools button{width:48px;height:48px;border-radius:50%;background:#fff;padding:11px}
+#tools svg{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#tools .ring{position:absolute;inset:-5px;width:58px;height:58px;stroke:#ffb81f;stroke-width:3.4;transform:rotate(-90deg);pointer-events:none}
+#tools .ring circle{stroke-dasharray:101;stroke-dashoffset:101}
+#lock{position:relative}#lock.hold .ring circle{stroke-dashoffset:0;transition:stroke-dashoffset 3s linear!important}
+.locked #full,.locked #snd{display:none}.locked #lock{opacity:.6}.locked #lock.hold{opacity:1}
+#hint{right:12px;top:72px;margin:0;padding:8px 14px;border-radius:18px;background:#fff;font-size:16px;text-align:right;opacity:0;transition:opacity .3s;pointer-events:none;z-index:150}#hint.show{opacity:1}
+#tools [aria-pressed=true] .on,#tools [aria-pressed=false] .off{display:none}
+</style>
+<button id="egg" aria-label="Dinosaur egg"><svg viewBox="0 0 100 110"><clipPath id="nest"><path d="M-40-60H140V74Q50 110-40 74Z"/></clipPath><path fill="#6b9d8a" d="M14 62Q50 74 86 62L80 78H20Z"/><g clip-path="url(#nest)"><g class="baby"><path fill="#7ddc6a" d="M24 96V44C24 14 40 8 54 8S84 18 84 44V96Z"/><path fill="#4cb554" d="M34 14 38 0 48 9 56-4 62 9 74 2 74 18Z"/><circle cx="44" cy="36" r="8" fill="#fff"/><circle cx="68" cy="36" r="8" fill="#fff"/><circle cx="46" cy="37" r="5" fill="#3b1f3a"/><circle cx="66" cy="37" r="5" fill="#3b1f3a"/><path d="M46 52q10 10 20 0" fill="none" stroke="#3b1f3a" stroke-width="4" stroke-linecap="round"/></g></g><g class="top"><path fill="#fff4d6" d="M12 64C12 30 32 4 50 4S88 30 88 64L76 54 64 66 50 54 36 66 24 54Z"/><circle cx="40" cy="28" r="7" fill="#ff8c69"/><circle cx="64" cy="40" r="6" fill="#4cc3c0"/></g><path fill="#fff4d6" d="M12 62 24 54 36 66 50 54 64 66 76 54 88 62C90 92 74 104 50 104S10 92 12 62Z"/><path fill="#ecd7a4" d="M14 80Q50 100 86 80C80 98 68 104 50 104S20 98 14 80Z"/><circle cx="30" cy="78" r="7" fill="#4cc3c0"/><circle cx="62" cy="84" r="8" fill="#ff8c69"/><path fill="none" stroke="#c98b3d" stroke-width="7" stroke-linecap="round" d="M4 98Q50 116 96 98M10 106 28 96M38 110 56 99M70 109 88 97"/></svg></button>
+<canvas id="fx" class="fill"></canvas>
+<h1 id="word" aria-live="polite"><span lang="zh-CN">点一点恐龙！</span><span lang="en">Tap the dinosaurs!</span></h1>
+<p id="hint" role="status"></p>
+<div id="tools">
+<a class="site-home" href="../index.html" aria-label="Back to WonderOrbits"><svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 9.500V20h12V9.500M10 20v-6h4v6"/></svg></a>
+  <button id="lock" aria-label="Child lock" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path class="on" d="M8 11V7a4 4 0 0 1 7.6-1.6"/><path class="off" d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></svg><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/></svg></button>
+  <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+  <button id="snd" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9Z"/><path class="on" d="M17 8q3 4 0 8M20 5q5 7 0 14"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
+</div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s), land=$('#land'), word=$('#word');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd=(a,b)=>a+Math.random()*(b-a), INK='#3b1f3a';
+
+/* ---------- drawings: everyone faces right in a box 240 wide, feet 10 above the bottom ---------- */
+const eye=(x,y,r=10)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*.2}" cy="${y}" r="${r*.62}" fill="${INK}"/><circle cx="${x+r*.42}" cy="${y-r*.28}" r="${r*.22}" fill="#fff"/>`;
+/* a smile that turns into a wide roaring mouth */
+const mouth=(x,y,w=20,teeth=0)=>`<path class="shut" d="M${x} ${y}q${w/2} ${w*.45} ${w} 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><g class="wide"><path fill="#8e2340" d="M${x-w*.2} ${y-w*.2}H${x+w*1.15}Q${x+w*1.1} ${y+w*.95} ${x+w*.45} ${y+w*.95}T${x-w*.2} ${y-w*.2}Z"/><ellipse cx="${x+w*.5}" cy="${y+w*.62}" rx="${w*.34}" ry="${w*.2}" fill="#ff7d92"/>${teeth?`<path fill="#fff" d="M${x} ${y-w*.2}l${w*.15} ${w*.32} ${w*.15}-${w*.32} ${w*.15} ${w*.32} ${w*.15}-${w*.32} ${w*.15} ${w*.32} ${w*.15}-${w*.32}Z"/>`:''}</g>`;
+const cheek=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#ff5f86" opacity=".45"/>`;
+const leg=(x,y,w,c,k,B=190)=>`<g class="leg ${k}"><path fill="${c}" d="M${x-w/2} ${y}V${B-8}Q${x-w/2} ${B} ${x-w/2+8} ${B}H${x+w/2+4}Q${x+w/2+12} ${B} ${x+w/2+8} ${B-9} ${x+w/2} ${B-14} ${x+w/2} ${B-20}V${y}Z"/><path stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85" d="M${x+w/2-6} ${B-4}h.1M${x+w/2+4} ${B-4}h.1"/></g>`;
+const shadow=(B=190)=>`<ellipse cx="118" cy="${B}" rx="86" ry="9" fill="#23502c" opacity=".25"/>`;
+let n=0;
+/* a filled shape with its own belly, markings and light edge kept inside it */
+const body=(d,c,inside)=>{const i='k'+n++;return `<clipPath id="${i}"><path d="${d}"/></clipPath><path fill="${c}" d="${d}"/><g clip-path="url(#${i})">${inside}</g>`};
+const dots=(c,a)=>`<g fill="${c}">${a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+const art={
+ rex:[200,shadow()+leg(136,120,26,'#c43a3c','b')+
+  body('M4 88C36 112 62 88 94 74 118 64 130 50 144 36L190 60C186 104 168 144 128 150 92 154 58 140 38 122 22 110 10 100 4 88Z','#ef5350',`<path fill="#ffd9a8" d="M196 60C176 80 160 122 118 134 90 140 60 134 40 118L60 170H200Z"/><path stroke="#b9303a" stroke-width="9" stroke-linecap="round" d="M44 88l8 18M68 78l9 20M92 66l10 20M116 54l10 18"/>`)+
+  `<path fill="#ef5350" d="M74 118C74 92 126 88 130 122 130 146 112 154 98 154S74 142 74 118Z"/>`+leg(100,136,28,'#ef5350','a')+
+  `<path fill="none" stroke="#c43a3c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M160 98 180 108 192 100"/>
+  <g class="head"><path fill="#ef5350" d="M126 28C142 2 182 0 212 14 234 24 238 44 230 58 222 74 196 80 172 80 144 80 124 66 122 46Q122 36 126 28Z"/><path fill="#fff" opacity=".28" d="M144 18Q166 4 194 12 166 12 150 26Z"/>${eye(168,30,12)}<path stroke="#b9303a" stroke-width="6" stroke-linecap="round" d="M156 15q10-7 20-3"/>${mouth(184,54,32,1)}<circle cx="220" cy="32" r="3" fill="${INK}"/>${cheek(162,56)}</g>`],
+ trike:[200,shadow()+leg(66,130,24,'#7a43bd','b')+leg(150,130,24,'#7a43bd','b')+
+  body('M4 128C30 128 34 82 90 76 140 72 168 90 170 122 170 152 140 162 98 162 54 162 34 146 4 128Z','#a66be8',`<path fill="#e6d2ff" d="M20 138Q90 158 180 134V180H20Z"/>`+dots('#7a43bd',[[70,96,9],[94,88,7],[88,112,8],[116,100,9],[58,118,6]]))+leg(48,132,26,'#a66be8','a')+leg(130,132,26,'#a66be8','a')+
+  `<g class="head"><path fill="#ff8f6b" stroke="#ff8f6b" stroke-width="10" stroke-linejoin="round" d="M150 128 126 112 122 90 128 68 144 50 164 44 186 50 176 124Z"/><path fill="#ffd36e" d="M154 116 136 104 134 82 146 64 166 56 178 62 170 116Z"/><path fill="#fff6df" d="M160 78Q186 66 200 24 206 62 178 92ZM182 86Q210 78 226 44 228 78 200 100Z"/><path fill="#a66be8" d="M148 92C164 70 194 80 216 100 236 114 230 134 208 136 180 142 146 130 146 106Z"/><path fill="#fff6df" d="M206 100Q220 94 224 78 234 96 224 112Z"/>${eye(178,100,10)}${mouth(192,120,20)}${cheek(172,122)}</g>`],
+ stego:[200,shadow()+`<g class="plates" fill="#ff7a3c" stroke="#d9542a" stroke-width="3" stroke-linejoin="round"><path d="M36 108 24 82 52 84 58 100ZM56 90 50 56 82 66 84 82ZM84 74 86 32 116 52 114 72ZM116 70 128 34 150 62 142 80ZM146 80 164 56 174 82 166 98Z"/></g><path fill="#fff6df" d="M12 116-6 100 22 106ZM22 124 2 134 32 132Z"/>`+leg(74,134,24,'#d99a14','b')+leg(154,134,22,'#d99a14','b')+
+  body('M4 112C38 126 50 66 106 62 152 60 172 96 194 102 216 98 236 110 234 126 232 140 208 144 190 140 170 158 142 164 104 164 56 164 34 144 4 112Z','#ffc933',`<path fill="#fff0b8" d="M20 134Q110 160 240 132V180H20Z"/>`+dots('#eda21c',[[80,96,8],[104,84,9],[130,94,8],[100,112,7],[62,114,7],[150,112,6]]))+leg(56,134,26,'#ffc933','a')+leg(136,134,24,'#ffc933','a')+
+  eye(204,115,9)+mouth(212,127,15)+cheek(196,130)],
+ brachio:[290,shadow(280)+leg(64,214,26,'#2f73c4','b',280)+leg(150,214,26,'#2f73c4','b',280)+
+  body('M2 214C40 218 48 164 104 158 140 154 150 120 154 62 156 36 162 22 178 16L206 40C190 62 192 112 188 164 184 214 164 246 112 246 62 248 34 238 2 214Z','#4f9df0',`<path fill="#d4ebff" d="M208 44C184 90 190 200 120 222 80 232 50 228 20 220V270H220Z"/>`+dots('#2f73c4',[[74,190,9],[100,176,8],[98,202,9],[126,188,8],[150,166,7],[160,136,7],[164,104,6],[166,74,5]]))+leg(44,218,28,'#4f9df0','a',280)+leg(130,218,28,'#4f9df0','a',280)+
+  `<g class="head"><path fill="#4f9df0" d="M166 30C166 8 192 0 206 16 230 18 242 34 234 48 224 60 194 60 180 54 170 48 166 42 166 30Z"/>${eye(192,26,10)}${mouth(208,42,18)}${cheek(190,46)}</g><g class="leaf"><path fill="#36b25a" d="M222 40q22-16 26 4-14 10-26-4"/></g>`],
+ ankylo:[180,shadow(170)+leg(74,120,24,'#7d4623','b',170)+leg(162,120,24,'#7d4623','b',170)+
+  `<g class="tail"><path fill="none" stroke="#b5703c" stroke-width="18" stroke-linecap="round" d="M62 118Q36 116 22 96"/><circle cx="22" cy="84" r="19" fill="#ffd08a"/><circle cx="10" cy="78" r="9" fill="#f0b05c"/><circle cx="32" cy="76" r="9" fill="#f0b05c"/></g>
+  <path fill="#ffd08a" d="M50 98 36 78 64 82ZM68 74 62 50 88 62ZM98 62 100 36 122 58ZM132 60 146 38 154 68ZM162 78 184 62 180 92Z"/>`+
+  body('M38 118C38 72 78 54 114 54S188 74 190 118C188 142 150 150 114 150S42 142 38 118Z','#b5703c',`<path fill="#ffe3bd" d="M30 122Q110 142 196 120V160H30Z"/>`+dots('#ffd08a',[[70,96,8],[96,80,8],[126,78,8],[152,92,8],[94,106,8],[124,104,8]]))+leg(56,122,26,'#b5703c','a',170)+leg(142,122,26,'#b5703c','a',170)+
+  `<g class="head"><path fill="#ffd08a" d="M180 90 172 72 196 82ZM206 84 218 68 222 92Z"/><path fill="#c98149" d="M174 104C176 80 206 78 222 92 240 102 238 124 222 130 200 136 174 130 174 104Z"/>${eye(202,102,9)}${mouth(208,115,16)}${cheek(192,118)}</g>`],
+ para:[200,shadow()+leg(136,120,22,'#d64b86','b')+
+  body('M2 104C40 124 60 86 100 78 134 72 148 60 154 40L188 54C186 92 176 142 126 150 78 154 32 132 2 104Z','#ff7fb0',`<path fill="#ffe1ec" d="M196 50C178 80 170 126 120 136 80 140 50 130 24 114V170H200Z"/><path stroke="#a24fd0" stroke-width="8" stroke-linecap="round" d="M52 98l6 14M76 86l7 16M100 76l7 18M124 68l7 16"/>`)+
+  `<path fill="#ff7fb0" d="M78 122C80 96 126 94 128 124 126 148 112 152 102 152S78 144 78 122Z"/>`+leg(102,136,25,'#ff7fb0','a')+`<path fill="none" stroke="#d64b86" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M158 104 170 124 184 122"/>
+  <g class="head"><path fill="#a24fd0" d="M184 24C160-2 118-10 92 2 90 16 128 22 152 50Z"/><path fill="#ff7fb0" d="M148 38C152 14 184 14 198 28 220 30 240 40 236 54 230 68 204 66 184 70 160 72 146 58 148 38Z"/>${eye(180,34,10)}${mouth(198,52,22)}${cheek(176,56)}</g>`],
+ raptor:[190,shadow(180)+leg(128,112,16,'#c9601a','b',180)+`<path fill="#2aa7a1" d="M-6 70 40 82 30 98ZM-2 92 44 90 40 106Z"/>`+
+  body('M6 80C50 98 70 82 104 78 134 74 146 58 154 42L182 56C180 90 162 124 118 128 78 130 40 106 6 80Z','#ff9a3c',`<path fill="#fff0cf" d="M190 50C172 76 158 106 116 114 90 118 60 108 40 100V150H190Z"/><path stroke="#c9601a" stroke-width="7" stroke-linecap="round" d="M62 84l6 13M84 78l6 14M106 74l6 14M128 66l7 13"/>`)+leg(104,112,18,'#ff9a3c','a',180)+
+  `<path fill="#2aa7a1" d="M150 84 172 104 156 128 150 112 138 118 142 100Z"/><path fill="none" stroke="#c9601a" stroke-width="8" stroke-linecap="round" d="M164 98 184 104"/>
+  <g class="head"><path fill="#2aa7a1" d="M150 34 126 18 148 18 140 2 164 12 164 0 180 20Z"/><path fill="#ff9a3c" d="M144 34C152 14 182 14 200 26 222 32 240 42 236 52 230 64 200 64 180 68 156 68 140 54 144 34Z"/>${eye(178,32,10)}${mouth(196,48,24,1)}${cheek(172,54)}</g>`],
+ spino:[200,shadow()+leg(138,120,24,'#0f7f7b','b')+
+  `<g class="sail"><path fill="#ff6f61" d="M50 98C52 34 86 0 116 4 150 8 164 50 162 84Z"/><path fill="none" stroke="#ffc36b" stroke-width="7" stroke-linecap="round" d="M70 88 74 48M92 84 96 24M116 80V18M138 76 134 32"/></g>`+
+  body('M2 102C40 124 60 92 104 86 138 82 152 72 160 56L192 72C188 110 172 146 124 152 76 154 34 128 2 102Z','#1fb5ac',`<path fill="#d3f7ec" d="M200 66C180 96 168 128 120 138 80 142 50 130 24 114V170H200Z"/>`+dots('#0f7f7b',[[70,108,7],[94,100,7],[120,98,7],[146,88,6]]))+
+  `<path fill="#1fb5ac" d="M78 124C80 100 126 98 128 126 126 148 112 154 102 154S78 146 78 124Z"/>`+leg(102,138,26,'#1fb5ac','a')+`<path fill="none" stroke="#0f7f7b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M162 108 180 122 194 114"/>
+  <g class="head"><path fill="#1fb5ac" d="M148 50C154 32 182 30 196 42 220 44 248 54 246 66 240 78 206 78 184 84 160 86 144 70 148 50Z"/>${eye(178,47,10)}${mouth(196,62,30,1)}${cheek(172,70)}</g>`],
+ ptera:[160,`<g class="wing"><path fill="#d9497e" d="M96 84C110 50 146 22 190 2 184 40 166 66 138 88Z"/></g>`+
+  `<path fill="#ffb03a" d="M40 96C80 76 120 78 148 66L166 90C142 112 90 116 40 96Z"/><path fill="none" stroke="#d98414" stroke-width="7" stroke-linecap="round" d="M66 100 40 114M78 104 54 120"/>
+  <g class="head"><path fill="#ff5f8f" d="M166 52 104 22 144 76Z"/><path fill="#ffb03a" d="M142 66C146 46 172 44 186 56L246 76 184 90C160 96 140 86 142 66Z"/><path fill="#ff7a3c" d="M192 59 246 76 190 88Z"/>${eye(170,64,9)}<path class="shut" stroke="${INK}" stroke-width="3" stroke-linecap="round" d="M184 76 224 75"/><path class="wide" fill="#8e2340" d="M180 72 236 72 184 90Z"/>${cheek(160,80)}</g>
+  <g class="wing"><path fill="#ff6f9c" d="M70 92C62 54 36 24 0 0-2 50 20 84 60 104L126 98Z"/><path fill="none" stroke="#d9497e" stroke-width="5" stroke-linecap="round" d="M82 92C70 60 42 30 10 12"/></g>`],
+ plesio:[160,`<ellipse cx="120" cy="140" rx="112" ry="13" fill="#d6f6ff" opacity=".65"/><path fill="#5b6ee8" d="M4 140C8 116 18 108 30 106 28 120 34 130 40 140Z"/>`+
+  body('M42 142C50 92 106 84 142 112 156 90 146 50 158 28L190 38C178 62 188 108 176 142Z','#6f7ff2',`<path fill="#dfe4ff" d="M196 36C176 60 184 120 150 142H200Z"/>`+dots('#4a58c9',[[76,118,7],[98,108,7],[120,120,7],[160,92,5],[162,68,5]]))+
+  `<g class="head"><path fill="#6f7ff2" d="M150 28C152 8 182 6 196 18 218 20 230 32 226 42 218 54 190 52 172 52 156 50 148 42 150 28Z"/>${eye(180,25,9)}${mouth(196,38,17)}${cheek(174,42)}</g><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M20 142q16-8 32 0t32 0 32 0 32 0 32 0 32 0"/>`]
+};
+
+/* ---------- the animals: name, drawing, size, feet height, start, speed ---------- */
+const D=[
+ ['Pteranodon','ptera',1.1,.235,.26,34],['Plesiosaur','plesio',1.05,.485,.24,16],
+ ['Brachiosaurus','brachio',1.5,.63,.72,10],['Stegosaurus','stego',1.25,.655,.2,11],
+ ['Parasaurolophus','para',1.15,.74,.47,17],['Spinosaurus','spino',1.35,.8,.82,15],
+ ['Triceratops','trike',1.3,.845,.17,13],['Ankylosaurus','ankylo',1.1,.9,.72,9],
+ ['Velociraptor','raptor',.85,.965,.16,30],['T. rex','rex',1.45,.975,.44,14]
+].map(([name,k,size,home,at,speed],i)=>{
+ const el=document.createElement('button'),[h,pic]=art[k];
+ el.className='d';el.setAttribute('aria-label',name);el.style.zIndex=Math.round(home*100);
+ el.innerHTML=`<div><svg viewBox="0 0 240 ${h}" aria-hidden="true">${pic}</svg></div>`;
+ land.insertBefore(el,$('#egg'));
+ return {el,name,k,size,home,at,speed,asp:h/240,turn:el.firstChild,pic:el.querySelector('svg'),x:0,y:0,dir:at>.5?-1:1,face:at>.5?-1:1,ph:i*1.7,until:0,walk:true,busy:0,call:0,air:k=='ptera'||k=='plesio'};
+});
+
+/* ---------- sound: all made here, no files ---------- */
+let ac,out,bus,muted=false,ready=false;
+function audio(){
+ if(!ac)try{
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  out=ac.createDynamicsCompressor();out.connect(ac.destination);bus=ac.createGain();bus.connect(out);
+ }catch{}
+ return ac;
+}
+/* a new animal quickly fades out the one before, so fast tapping never piles up */
+function fresh(){
+ if(!audio())return;
+ bus.gain.setTargetAtTime(0,ac.currentTime,.03);
+ bus=ac.createGain();bus.connect(out);
+}
+function swell(g,t,len,vol){g.setValueAtTime(.0001,t);g.exponentialRampToValueAtTime(vol,t+Math.min(.1,len*.2));g.setValueAtTime(vol,t+len*.6);g.exponentialRampToValueAtTime(.0001,t+len)}
+const glide=(p,a,t,len)=>{p.setValueAtTime(a[0],t);a.slice(1).forEach((v,i)=>p.exponentialRampToValueAtTime(v,t+len*(i+1)/(a.length-1)))};
+function tone(f,to,len,type='sine',vol=.16,at=0){
+ if(muted||!audio())return;
+ const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+ o.type=type;glide(o.frequency,[f,to],t,len);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ o.connect(g).connect(bus);o.start(t);o.stop(t+len+.02);
+}
+function noise(len){const m=Math.ceil(ac.sampleRate*len),b=ac.createBuffer(1,m,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s}
+function hiss(from,to,len,vol=.3,at=0,q=1.5){
+ if(muted||!audio())return;
+ const t=ac.currentTime+at,s=noise(len),f=ac.createBiquadFilter(),g=ac.createGain();
+ f.type='bandpass';f.Q.value=q;glide(f.frequency,[from,to],t,len);swell(g.gain,t,len,vol);
+ s.connect(f).connect(g).connect(bus);s.start(t);
+}
+/* a throat: two buzzing notes and some breath, fluttering, through a mouth that opens and closes */
+function roar(notes,len,{at=0,vol=.5,open=[350,1300,500],rough=.5,rate=27,breath=.35,type='sawtooth',q=2}={}){
+ if(muted||!audio())return;
+ const t=ac.currentTime+at,flut=ac.createGain(),lp=ac.createBiquadFilter(),low=ac.createGain(),g=ac.createGain(),l=ac.createOscillator(),d=ac.createGain();
+ flut.gain.value=1-rough/2;l.frequency.value=rate;d.gain.value=rough/2;l.connect(d).connect(flut.gain);l.start(t);l.stop(t+len);
+ for(const k of[1,1.012]){const o=ac.createOscillator();o.type=type;glide(o.frequency,notes.map(v=>v*k),t,len);o.connect(flut);o.start(t);o.stop(t+len+.02)}
+ if(breath){const s=noise(len),b=ac.createGain();b.gain.value=breath;s.connect(b).connect(flut);s.start(t)}
+ lp.type='bandpass';lp.Q.value=q;glide(lp.frequency,open,t,len);low.gain.value=.25;swell(g.gain,t,len,vol);
+ flut.connect(lp).connect(g);flut.connect(low).connect(g);g.connect(bus);
+}
+const thump=(at=0,vol=.5)=>{tone(150,48,.22,'triangle',vol,at);hiss(420,160,.12,.5,at,1)};
+const blub=(f,at,vol=.3)=>tone(f,f*2.3,.13,'sine',vol,at);
+/* each animal's voice, and how many seconds to wait before saying its name */
+const VOICE={
+ rex:[1.75,()=>{thump(0);roar([95,190,175,150,70],1.5,{at:.12,vol:.75,open:[350,1300,1100,350],rough:.6})}],
+ trike:[1.35,()=>{hiss(900,400,.22,.5,0,1);roar([150,215,180,120],.95,{at:.28,vol:.55,open:[400,800,450],rough:.35,rate:19})}],
+ stego:[1.3,()=>{roar([120,160,150,105],1.2,{vol:.6,open:[280,620,330],rough:.2,rate:12,breath:.12})}],
+ brachio:[1.95,()=>{roar([130,200,235,170,125],1.8,{vol:.6,open:[300,560,700,320],rough:.12,rate:6,breath:.06,type:'triangle',q:1})}],
+ ankylo:[1.35,()=>{thump(0,.6);thump(.26,.6);roar([140,190,120],.38,{at:.52,vol:.55,open:[400,700,350]});roar([130,170,110],.38,{at:.92,vol:.5,open:[400,650,350]})}],
+ para:[1.6,()=>{roar([196,262,262],.6,{vol:.5,open:[500,900],rough:.08,rate:7,breath:.03,type:'square'});roar([262,392,392,330],.95,{at:.58,vol:.5,open:[600,1300,700],rough:.12,rate:7,breath:.03,type:'square'})}],
+ raptor:[1.2,()=>{[0,.2].forEach(t=>roar([520,820,480],.16,{at:t,vol:.42,open:[900,1900,900],rough:.3}));roar([480,980,1100,620],.65,{at:.42,vol:.42,open:[1000,2400,1200],rough:.55,rate:34})}],
+ spino:[1.6,()=>{hiss(2600,900,.45,.4,0,1);roar([120,240,205,95],1.15,{at:.35,vol:.65,open:[450,1700,500],rough:.7,rate:33})}],
+ ptera:[1.3,()=>{[0,.42].forEach(t=>roar([900,1350,1250,800],.38,{at:t,vol:.32,open:[1500,2800,1500],rough:.45,rate:40}));hiss(300,700,.3,.3,.85,1)}],
+ plesio:[1.5,()=>{blub(240,0);blub(320,.16);blub(280,.32);roar([210,330,290,360,230],.95,{at:.45,vol:.45,open:[400,800,400],rough:.12,rate:6,breath:.03,type:'triangle',q:1})}],
+ volcano:[1.7,()=>{roar([48,60,40],1.6,{vol:.6,open:[160,420,160],rough:.8,rate:15,breath:1.4,q:.7});hiss(300,2400,.7,.6,.35,.8);[.5,.72,.95,1.15].forEach(t=>tone(rnd(500,800),180,.18,'triangle',.22,t))}],
+ egg:[1.1,()=>{hiss(2400,1500,.07,.8,0,4);hiss(2000,1300,.07,.8,.12,4);[.3,.52,.7].forEach((t,i)=>tone(900+i*140,1500+i*160,.15,'triangle',.24,t))}]
+};
+const cry=k=>{fresh();VOICE[k][1]()};
+/* Chinese for everything that has a name; it is spoken first, then the English */
+const ZH={'T. rex':'霸王龙',Triceratops:'三角龙',Stegosaurus:'剑龙',Brachiosaurus:'腕龙',Ankylosaurus:'甲龙',Parasaurolophus:'副栉龙',Velociraptor:'迅猛龙',Spinosaurus:'棘龙',Pteranodon:'翼龙',Plesiosaur:'蛇颈龙',
+ Volcano:'火山','Baby dinosaur':'恐龙宝宝','Hello, sun':'太阳，你好','Good night, moon':'月亮，晚安'};
+/* recorded names: voice/<key>-zh.mp3 and voice/<key>-en.mp3, made with the open Kokoro speech model */
+const CLIP={...Object.fromEntries(D.map(c=>[c.name,c.k])),Volcano:'volcano','Baby dinosaur':'baby','Hello, sun':'sun','Good night, moon':'moon'};
+const files={},clips={};
+for(const k of Object.values(CLIP))for(const l of['zh','en'])(files[k+l]=fetch(`voice/${k}-${l}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject())).catch(()=>{});
+const clip=id=>clips[id]||=files[id].then(b=>ac.decodeAudioData(b));
+let turnNo=0,talking=[];
+const hush=()=>{turnNo++;clearTimeout(wait);talking.forEach(s=>{try{s.stop()}catch{}});talking=[];try{speechSynthesis.cancel()}catch{}};
+/* spellings that help a computer voice; the screen keeps the real word */
+const SAY={'T. rex':'Tee rex',Pteranodon:'Teranodon',副栉龙:'副治龙'};
+/* the device's own voice for a language; Mandarin before other kinds of Chinese */
+function voiceFor(lang){
+ const all=speechSynthesis.getVoices(),tag=v=>v.lang.replace('_','-');
+ const own=all.filter(v=>lang=='zh-CN'?/^(zh-(CN|Hans)|cmn)/i.test(tag(v)):tag(v)==lang);
+ return {voice:own.find(v=>v.localService)||own[0]||all.find(v=>lang=='zh-CN'?/^zh-TW/i.test(tag(v)):/^en/i.test(tag(v))),loaded:all.length>0};
+}
+try{speechSynthesis.getVoices()}catch{} /* starts loading the list */
+let wait;
+/* Chinese first, a short breath, then English; the device's own voice only steps in if a recording is missing */
+async function speak(t,after=0){
+ hush();
+ if(muted||!audio())return;
+ const mine=turnNo,start=ac.currentTime+after;
+ try{
+  const [zh,en]=await Promise.all([clip(CLIP[t]+'zh'),clip(CLIP[t]+'en')]);
+  if(mine!=turnNo||muted)return;
+  let at=Math.max(start,ac.currentTime+.02);
+  for(const b of[zh,en]){
+   const s=ac.createBufferSource(),v=ac.createGain();v.gain.value=1.5;s.buffer=b;s.connect(v).connect(out);s.start(at);talking.push(s);at+=b.duration+.28;
+  }
+ }catch{
+  if(mine!=turnNo||!window.speechSynthesis)return;
+  wait=setTimeout(()=>{if(ZH[t])utter(ZH[t],'zh-CN');utter(t,'en-US')},Math.max(0,start-ac.currentTime)*1000);
+ }
+}
+function utter(t,lang){
+ if(muted||!window.speechSynthesis)return;
+ try{
+  const {voice,loaded}=voiceFor(lang);
+  if(loaded&&!voice)return; /* no such voice here: the written word still shows */
+  const u=new SpeechSynthesisUtterance(SAY[t]||t);u.lang=voice?.lang.replace('_','-')||lang;if(voice)u.voice=voice;
+  u.rate=.8;u.pitch=1.15;speechSynthesis.speak(u);
+ }catch{}
+}
+/* phones allow sound only once the first touch has ended */
+const unlock=()=>{audio()?.resume?.();if(!ready){ready=true;utter(' ','en-US')}};
+addEventListener('pointerup',unlock);addEventListener('click',unlock);
+let hide;
+function say(t,after=.6){word.firstChild.textContent=ZH[t]||'';word.lastChild.textContent=t;fit();word.style.opacity=1;clearTimeout(hide);hide=setTimeout(()=>word.style.opacity=0,3800+after*1000);speak(t,after)}
+/* long names shrink to stay on one line */
+function fit(){const e=word.lastChild;e.style.cssText='white-space:nowrap;display:inline-block';const s=Math.min(1,(land.clientWidth-40)/e.offsetWidth);e.style.cssText=`white-space:nowrap;font-size:${.66*s}em`}
+
+/* ---------- sparks, leaves, smoke and footprints ---------- */
+const cv=$('#fx'),g=cv.getContext('2d');let W,H,bits=[],prints=[];
+const burst=(x,y,m,cols,up=0,size=1,life=0)=>{for(let i=0;i<m&&bits.length<260;i++){const a=rnd(0,6.28),s=rnd(60,210);bits.push({x,y,r:rnd(3,8)*size,vx:Math.cos(a)*s*(up?.5:1),vy:Math.sin(a)*s*(up?.35:1)-up,col:cols[i%cols.length],life:life||(up?1.3:.7),t:0,fall:up?300:200})}};
+const puff=(x,y,m)=>{for(let i=0;i<m;i++)bits.push({x:x+rnd(-20,20),y,r:rnd(12,26),vx:rnd(-25,25),vy:rnd(-90,-40),col:'#fff',life:rnd(1.2,2),t:0,fall:0,soft:1})};
+const notes=(x,y)=>{for(let i=0;i<6;i++)bits.push({x,y,r:rnd(9,14),vx:rnd(20,130)*(i%2?1:-1),vy:rnd(-170,-90),col:['#fff','#ffe14d','#a24fd0'][i%3],life:1.6,t:-i*.14,fall:20,note:1})};
+function draw(dt){
+ g.clearRect(0,0,W,H);
+ prints=prints.filter(p=>(p.t+=dt)<4);
+ for(const p of prints){
+  g.save();g.translate(p.x,p.y);g.rotate(p.a);g.scale(p.s,p.s*.8);g.globalAlpha=Math.min(1,4-p.t)*.55;g.fillStyle='#2c5b2b';
+  g.beginPath();g.ellipse(0,8,13,12,0,0,7);for(const [x,y,a] of[[-13,-10,-.5],[0,-16,0],[13,-10,.5]]){g.moveTo(x,y);g.ellipse(x,y,6,12,a,0,7)}g.fill();g.restore();
+ }
+ bits=bits.filter(b=>b.t<b.life);
+ for(const b of bits){
+  b.t+=dt;if(b.t<0)continue;
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=b.fall*dt;g.globalAlpha=Math.max(0,1-b.t/b.life)*(b.soft?.7:1);g.fillStyle=b.col;g.strokeStyle=b.col;
+  g.beginPath();
+  if(b.note){g.ellipse(b.x,b.y,b.r,b.r*.75,-.4,0,7);g.fill();g.lineWidth=b.r*.35;g.beginPath();g.moveTo(b.x+b.r*.8,b.y-2);g.lineTo(b.x+b.r*.8,b.y-b.r*3);g.lineTo(b.x+b.r*2,b.y-b.r*2.3);g.stroke()}
+  else{g.arc(b.x,b.y,b.r*(b.soft?1+b.t:1),0,7);g.fill()}
+ }
+ g.globalAlpha=1;
+}
+
+/* ---------- walking about ---------- */
+function size(){
+ const first=!W,w0=W||1;W=land.clientWidth;H=land.clientHeight;
+ const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+ const base=Math.max(88,Math.min(300,Math.sqrt(W*H)*.2,H*.3));
+ for(const c of D){c.w=Math.min(base*c.size,W*.5);c.h=c.w*c.asp;c.el.style.width=c.w+'px';c.el.style.height=c.h+'px';c.x=first?W*c.at:c.x*W/w0}
+}
+let last=0;
+function tick(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ for(const c of D){
+  let go=false;
+  if(!still&&now>c.busy){
+   if(c.call>now){const dx=c.tx-c.x;if(Math.abs(dx)>c.w*.35){c.dir=Math.sign(dx);c.x+=c.dir*W*.14*dt;go=true}}
+   else{
+    if(now>c.until){c.walk=c.air||!c.walk;c.until=now+rnd(2500,6000);if(c.walk&&Math.random()<.3)c.dir*=-1}
+    if(c.walk){c.x+=c.dir*c.speed*(W>700?1.4:1)*dt;go=true}
+   }
+  }
+  const m=c.w*.48;if(c.x<m){c.x=m;c.dir=1}if(c.x>W-m){c.x=W-m;c.dir=-1}
+  c.face+=(c.dir-c.face)*(still?1:Math.min(1,dt*7));
+  if(c.go!=go){c.go=go;c.el.classList.toggle('go',go)}
+  c.y=H*c.home+(c.air&&!still?Math.sin(now/800+c.ph)*H*(c.k=='ptera'?.018:.006):0);
+  c.el.style.transform=`translate(${c.x-c.w/2}px,${c.y-c.h+c.w*.04}px)`;
+  c.turn.style.transform=`scaleX(${Math.abs(c.face)<.12?.12:c.face})`;
+ }
+ draw(dt);requestAnimationFrame(tick);
+}
+
+/* ---------- child lock: one tap locks, a three-second hold unlocks ---------- */
+let locked=false;
+
+/* ---------- what happens on a tap ---------- */
+const play=(el,frames,ms,o={})=>{if(still||!el)return;return el.animate(frames,{duration:ms,easing:'ease-in-out',...o})};
+const T=(...a)=>a.map(t=>({transform:t}));
+const quake=(p=1)=>play(land,T('none',...Array.from({length:9},(_,i)=>`translate(${(i%2?-7:7)*p}px,${(i%3-1)*5*p}px)`),'none'),800);
+let hue=0;
+const TRICK={
+ rex(c){quake();play(c.pic,T('none','scale(1.06,.92)','rotate(-7deg) scale(1.18)','rotate(-4deg) scale(1.2)','rotate(-7deg) scale(1.18)','none'),1700)},
+ trike(c){play(c.pic,T('none','translateX(-12%) rotate(3deg)','translateX(34%) rotate(5deg)','translateX(30%) rotate(-3deg)','none'),1300)},
+ stego(c){play(c.pic,T('none','scale(1.1,.94)','scale(.96,1.08)','none'),1100);play(c.pic.querySelector('.plates'),[0,1,2,3,0].map(i=>({fill:['#ff7a3c','#ff4f8b','#7ce0ff','#fff06b'][i]})),1300)},
+ brachio(c){play(c.pic,T('none','scale(.96,1.12)','scale(.96,1.12) rotate(4deg)','scale(1.02,.98)','none'),1900);const s=Math.sign(c.face);burst(c.x+c.w*.42*s,c.y-c.h*.88,16,['#36b25a','#8be36a','#ffe14d'],60)},
+ ankylo(c){quake(.4);const l=c.pic.querySelector('.tail');play(l,T('none','rotate(-38deg)','rotate(16deg)','rotate(-38deg)','rotate(16deg)','none'),900);play(c.pic,T('none','scale(1.08)','none','scale(1.08)','none'),1300)},
+ para(c){notes(c.x,c.y-c.h);play(c.pic,T('none','rotate(-9deg) scale(1.08)','rotate(5deg) scale(1.08)','rotate(-9deg) scale(1.08)','none'),1500)},
+ raptor(c){play(c.pic,T('none','scale(1.1,.8)','translateY(-60%) rotate(-12deg)','none','scale(1.1,.85)','translateY(-40%) rotate(10deg)','none'),1200)},
+ spino(c){play(c.pic,T('none','scale(1.14) rotate(-5deg)','scale(1.12) rotate(3deg)','none'),1500);hue=(hue+75)%360;c.pic.querySelector('.sail').style.filter=`hue-rotate(${hue}deg)`},
+ ptera(c){play(c.pic,T('rotate(0)','translateY(-20%) rotate(-180deg) scale(1.1)','rotate(-360deg)'),1200)},
+ plesio(c){burst(c.x,c.y,26,['#d6f6ff','#fff','#8fe0f5'],230);play(c.pic,T('none','translateY(22%) scale(1.04,.6)','translateY(-26%) scale(1.05)','none'),1400)}
+};
+function tickle(c){
+ const len=VOICE[c.k][0];
+ say(c.name,len);cry(c.k);TRICK[c.k](c);
+ c.call=0;c.busy=performance.now()+len*1000+600;
+ c.el.classList.add('roar');clearTimeout(c.t);c.t=setTimeout(()=>c.el.classList.remove('roar'),len*900);
+ if(!c.air)burst(c.x,c.y,8,['#f3d58a','#fff0c0'],0,1.3);
+}
+function erupt(){
+ const r=$('#volcano').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.17;
+ say('Volcano',VOICE.volcano[0]);cry('volcano');quake(.7);
+ for(let i=0;i<4;i++)setTimeout(()=>burst(x,y,22,['#ff6a2b','#ffc53d','#ff3d3d'],320,1.4,1.6),still?0:350+i*230);
+ setTimeout(()=>puff(x,y,8),500);
+}
+let shaking=false,shut;
+function hatch(){
+ const b=$('#egg');if(shaking)return;
+ const pic=b.firstElementChild,open=()=>{
+  shaking=false;b.classList.add('open');say('Baby dinosaur',VOICE.egg[0]);cry('egg');
+  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.4,18,['#fff4d6','#ff8c69','#4cc3c0'],200);
+  clearTimeout(shut);shut=setTimeout(()=>b.classList.remove('open'),4200);
+ };
+ clearTimeout(shut);
+ if(still||b.classList.contains('open'))return open();
+ shaking=true;fresh();for(let i=0;i<6;i++)hiss(1500,1100,.05,.6,i*.12,4);
+ pic.style.transformOrigin='50% 100%';
+ play(pic,T('none',...Array.from({length:11},(_,i)=>`rotate(${(i%2?-1:1)*(4+i)}deg)`),'none'),800);
+ setTimeout(open,780);
+}
+function sky(){const m=land.classList.toggle('night');say(m?'Good night, moon':'Hello, sun',.7);fresh();[1,1.25,1.5].forEach((k,i)=>tone((m?262:523)*k,(m?262:523)*k,.5,'triangle',.16,i*.1))}
+/* tapping the ground stamps a footprint, and the nearest dinosaurs come to look */
+let foot=0;
+function stomp(x,y){
+ if(y>H*.51){prints.push({x,y,a:(foot++%2?.25:-.25),s:.8+y/H*.7,t:0});if(prints.length>24)prints.shift();fresh();thump(0,.55)}
+ else if(y>H*.38){burst(x,y,12,['#d6f6ff','#fff'],170);blub(rnd(260,420),0)}
+ else{puff(x,y,3);hiss(500,1300,.3,.3,0,1)}
+ D.filter(c=>c.k!='ptera'&&c.k!='plesio').sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,2).forEach((c,i)=>{c.call=performance.now()+2600;c.tx=x+(i?-1:1)*c.w*.3});
+}
+function hit(b){const c=D.find(c=>c.el==b);if(c)tickle(c);else if(b.id=='sun')sky();else if(b.id=='volcano')erupt();else if(b.id=='egg')hatch()}
+/* small fingers miss: a tap close to a dinosaur still counts */
+const near=(x,y)=>D.map(c=>[Math.hypot(c.x-x,c.y-c.h*.45-y)/c.w,c]).filter(a=>a[0]<.42).sort((a,b)=>a[0]-b[0])[0]?.[1].el;
+const trail={};
+land.addEventListener('pointerdown',e=>{
+ if(e.target.closest('#tools'))return;
+ e.preventDefault();
+ const x=e.clientX,y=e.clientY,t=e.target.closest('button'),b=t&&t.id!='volcano'?t:near(x,y)||t;
+ if(!b)trail[e.pointerId]={x,y};
+ b?hit(b):stomp(x,y);
+});
+/* a finger dragged over the ground leaves a line of prints */
+addEventListener('pointermove',e=>{
+ const p=trail[e.pointerId];if(!p||Math.hypot(e.clientX-p.x,e.clientY-p.y)<54)return;
+ p.x=e.clientX;p.y=e.clientY;stomp(p.x,p.y);
+});
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>delete trail[e.pointerId]);
+/* any key wakes a dinosaur: T for T. rex or Triceratops, B for Brachiosaurus, others surprise */
+addEventListener('keydown',e=>{
+ if(locked)e.preventDefault();
+ if(e.ctrlKey||e.metaKey||e.altKey||e.key.length>1&&!/^(Arrow|Enter|Backspace)/.test(e.key))return;
+ if(/^( |Enter)$/.test(e.key)&&document.activeElement?.closest?.('button'))return;
+ e.preventDefault();if(e.repeat)return;unlock();
+ const m=D.filter(c=>c.name[0].toLowerCase()==e.key.toLowerCase()),l=m.length?m:D;
+ tickle(l[Math.random()*l.length|0]);
+});
+land.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0&&!b.closest('#tools'))hit(b)}); /* keyboard and screen readers */
+for(const k of['contextmenu','gesturestart','dblclick'])addEventListener(k,e=>e.preventDefault());
+
+$('#tools').addEventListener('click',e=>{if(e.detail)document.activeElement?.blur()});
+$('#snd').onclick=e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);if(muted){fresh();hush()}else thump()};
+const full=$('#full'),lock=$('#lock'),hint=$('#hint');let holding,hinting;
+const tell=t=>{hint.textContent=t;hint.classList.add('show');clearTimeout(hinting);hinting=setTimeout(()=>hint.classList.remove('show'),2600)};
+const goFull=()=>{if(document.fullscreenEnabled&&!document.fullscreenElement)document.documentElement.requestFullscreen().then(()=>navigator.keyboard?.lock?.()).catch(()=>{})};
+function setLock(on){
+ locked=on;land.classList.toggle('locked',on);lock.setAttribute('aria-pressed',on);lock.setAttribute('aria-label',on?'Locked. Hold for three seconds to unlock':'Child lock');
+ if(on){goFull();tell('Locked. Hold 3 seconds to unlock')}else{try{navigator.keyboard?.unlock?.()}catch{}tell('Unlocked')}
+}
+const letGo=()=>{clearTimeout(holding);holding=0;lock.classList.remove('hold')};
+let was=false; /* was it locked when this press began? */
+lock.addEventListener('pointerdown',e=>{
+ was=locked;if(!locked)return;
+ try{lock.setPointerCapture(e.pointerId)}catch{}
+ lock.classList.add('hold');tell('Keep holding to unlock');clearTimeout(holding);holding=setTimeout(()=>{letGo();setLock(false)},3000);
+});
+for(const k of['pointerup','pointercancel','lostpointercapture'])lock.addEventListener(k,letGo);
+lock.addEventListener('click',e=>{if(!locked&&!(e.detail&&was))setLock(true);was=false});
+/* if Esc or a swipe leaves full screen while locked, the next tap goes back in */
+land.addEventListener('pointerup',e=>{if(locked&&!lock.contains(e.target))goFull()});
+if(!document.fullscreenEnabled)full.remove();
+else full.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>full.remove())};
+
+size();fit();const ro=new ResizeObserver(()=>{size();fit()});ro.observe(land);
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

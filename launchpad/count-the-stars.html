@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count the stars | WonderOrbits</title>
+<meta name="description" content="Tap every star. Count out loud as you go.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='9' fill='%23ffc83d'/%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231b2350' stroke-width='2.5'/%3E%3Ccircle cx='31' cy='9' r='5' fill='%23ff8552'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="launchpad">
+<header>
+  <a class="brand" href="../index.html"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#ffc83d"/><circle cx="20" cy="20" r="16" fill="none" stroke="#1b2350" stroke-width="2.5"/><circle cx="31" cy="9" r="5" fill="#ff8552"/></svg>WonderOrbits</a>
+  <nav aria-label="Main"><a href="../index.html#ages">All ages</a><a href="../about.html">For grown-ups</a></nav>
+</header>
+<main>
+<p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">Launchpad</a></p>
+<h1>Count the stars</h1>
+<p>Tap every star. Count out loud as you go.</p>
+<div class="stage">
+<p class="say" id="say" aria-live="polite">Tap a star!</p>
+<div id="sky"></div>
+<div class="row"><button id="next">New stars</button><button class="quiet" id="sound" aria-pressed="true">Sound on</button></div>
+<style>
+#sky{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#dfe9fb;border-radius:18px;padding:12px;margin-bottom:18px}
+#sky>*{aspect-ratio:1;max-height:130px;width:100%;min-width:0}
+#sky button{background:none;padding:0;position:relative}
+#sky svg{width:100%;height:100%;fill:#fff;stroke:#b03f0f;stroke-width:3;stroke-linejoin:round}
+#sky .on svg{fill:#ffc83d}
+#sky span{position:absolute;inset:0;display:grid;place-items:center;color:#1b2350;font-size:clamp(1.3rem,5vw,2.2rem);padding-top:6%}
+</style>
+</div>
+<h2>Away from the screen</h2>
+<p>Count the steps on a staircase, the spoons in a drawer, or the red cars on a walk.</p>
+</main>
+<footer>WonderOrbits is free. It has no ads, no accounts and no tracking.</footer>
+<script>
+const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const sky = document.getElementById("sky"), say = document.getElementById("say"), sound = document.getElementById("sound");
+let total = 0, count = 0, talk = true;
+function speak(t) {
+  if (!talk || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.85; speechSynthesis.speak(u);
+}
+function start() {
+  let n; do n = 2 + Math.floor(Math.random() * 9); while (n === total);
+  total = n; count = 0; say.textContent = "Tap a star!"; sky.replaceChildren();
+  const spots = [...Array(12).keys()].sort(() => Math.random() - 0.5).slice(0, n);
+  for (let i = 0; i < 12; i++) {
+    if (!spots.includes(i)) { sky.append(document.createElement("div")); continue; }
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Star");
+    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8l13 27 30 4-22 21 5 30-26-14-26 14 5-30L7 39l30-4z"/></svg><span></span>';
+    b.onclick = () => {
+      if (b.classList.contains("on")) return;
+      count++; b.classList.add("on"); b.querySelector("span").textContent = count;
+      b.setAttribute("aria-label", "Star " + count);
+      const done = count === total;
+      say.textContent = done ? WORDS[count] + "! You counted all " + count + " stars." : WORDS[count];
+      speak(done ? WORDS[count] + "! " + count + " stars!" : WORDS[count]);
+    };
+    sky.append(b);
+  }
+}
+document.getElementById("next").onclick = start;
+sound.onclick = () => { talk = !talk; sound.textContent = talk ? "Sound on" : "Sound off"; sound.setAttribute("aria-pressed", talk); if (!talk && window.speechSynthesis) speechSynthesis.cancel(); };
+start();
+</script>
+</body>
+</html>
