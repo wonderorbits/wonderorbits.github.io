@@ -365,10 +365,13 @@ function erupt(){
  for(let i=0;i<4;i++)setTimeout(()=>burst(x,y,22,['#ff6a2b','#ffc53d','#ff3d3d'],320,1.4,1.6),still?0:350+i*230);
  setTimeout(()=>puff(x,y,8),500);
 }
-let shaking=false,shut;
+let shaking=false,shut,babyN=0;
+/* baby body and spike colours, a new pair each hatch */
+const BABY=[['#7ddc6a','#4cb554'],['#ff9ec7','#e0609b'],['#8fc7ff','#4a8fe0'],['#ffb347','#e07b1f'],['#c49bff','#8a5ad6'],['#ffe066','#d9a800']];
 function hatch(){
  const b=$('#egg');if(shaking)return;
  const pic=b.firstElementChild,open=()=>{
+  if(!b.classList.contains('open')){const p=b.querySelectorAll('.baby path'),[c,d]=BABY[babyN++%BABY.length];p[0].setAttribute('fill',c);p[1].setAttribute('fill',d)}
   shaking=false;b.classList.add('open');say('Baby dinosaur',VOICE.egg[0]);cry('egg');
   const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.4,18,['#fff4d6','#ff8c69','#4cc3c0'],200);
   clearTimeout(shut);shut=setTimeout(()=>b.classList.remove('open'),4200);
