@@ -229,7 +229,7 @@ const cry=k=>{fresh();VOICE[k][1]()};
 /* Chinese for everything that has a name; it is spoken first, then the English */
 const ZH={'T. rex':'霸王龙',Triceratops:'三角龙',Stegosaurus:'剑龙',Brachiosaurus:'腕龙',Ankylosaurus:'甲龙',Parasaurolophus:'副栉龙',Velociraptor:'迅猛龙',Spinosaurus:'棘龙',Pteranodon:'翼龙',Plesiosaur:'蛇颈龙',
  Volcano:'火山','Baby dinosaur':'恐龙宝宝','Hello, sun':'太阳，你好','Good night, moon':'月亮，晚安'};
-/* recorded names: voice/<key>-zh.mp3 and voice/<key>-en.mp3, made with the open Kokoro speech model */
+/* recorded names: voice/<key>-zh.mp3 and voice/<key>-en.mp3, made with Google Chirp 3 HD (voice Aoede) */
 const CLIP={...Object.fromEntries(D.map(c=>[c.name,c.k])),Volcano:'volcano','Baby dinosaur':'baby','Hello, sun':'sun','Good night, moon':'moon'};
 const files={},clips={};
 for(const k of Object.values(CLIP))for(const l of['zh','en'])(files[k+l]=fetch(`voice/${k}-${l}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject())).catch(()=>{});
