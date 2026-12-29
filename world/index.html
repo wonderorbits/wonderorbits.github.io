@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore the world | WonderOrbits</title>
+<meta name="description" content="Walk through five lands, from the Launchpad Meadow to the Galaxy Gate. Find things to learn about, meet friends with challenges and collect stars and badges.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='9' fill='%23ffc83d'/%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231b2350' stroke-width='2.5'/%3E%3Ccircle cx='31' cy='9' r='5' fill='%23ff8552'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+html,body{height:100%;overflow:hidden}
+#bar{position:fixed;inset:0 0 auto;z-index:5;display:flex;gap:16px;align-items:center;padding:8px 14px;background:#fffd;font-family:Fredoka,sans-serif;font-size:1.25rem}
+#bar a{font-weight:600;text-decoration:none;color:var(--ink)}#pack{margin-left:auto;display:flex;gap:14px}
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#world{position:absolute;width:3000px;height:720px;will-change:transform}
+.land{position:absolute;top:0;height:100%;width:600px}
+.land h2{position:absolute;top:62px;left:0;right:0;text-align:center;font-size:1.6rem;opacity:.85;pointer-events:none}
+.dark{color:#fff}
+.it{position:absolute;transform:translate(-50%,-50%);font-size:52px;line-height:1;background:none;border:0;padding:6px;min-height:0;border-radius:50%;cursor:pointer}
+.it.npc{font-size:64px}.it.npc::after{content:"!";position:absolute;top:-6px;right:-4px;width:30px;height:30px;border-radius:50%;background:#ffc83d;color:var(--ink);font:700 22px/30px Fredoka,sans-serif}
+.it.won::after{content:"✓";background:#5ed17a}.it.seen{opacity:.75}
+.it:hover{transform:translate(-50%,-50%) scale(1.1)}
+#me{position:absolute;font-size:58px;line-height:1;transform:translate(-50%,-80%);pointer-events:none;z-index:2}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:6px 16px;font-family:Fredoka,sans-serif;pointer-events:none}
+#panel{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;width:min(560px,94vw);background:#fff;border-radius:22px;padding:18px 22px;box-shadow:0 8px 30px #0004}
+#panel h2{margin:0 0 .3em}#panel .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#panel .row button{min-width:64px}#panel .ask{font-size:1.4rem;font-family:Fredoka,sans-serif}
+#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:7;background:#ffc83d;border-radius:14px;padding:6px 18px;font:600 1.3rem Fredoka,sans-serif;opacity:0;transition:opacity .3s;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="view"><div id="world"><div id="me" aria-hidden="true">🧒</div></div></div>
+<div id="bar"><a href="../index.html">← WonderOrbits</a><div id="pack" aria-live="polite"></div></div>
+<p id="hint" hidden></p>
+<div id="panel" role="dialog" aria-labelledby="ptitle" hidden><h2 id="ptitle"></h2><div id="pbody"></div></div>
+<p id="toast" aria-live="assertive"></p>
+<script>
+const $=id=>document.getElementById(id),W=3000,H=720,rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>a.sort(()=>Math.random()-.5);
+/* five lands, easiest on the left */
+const LANDS=[['Launchpad Meadow','#cdeeb0'],['Moon Crater','#dcdde6'],['Planet Park','#bfe8e2'],['Star Field','#26346e',1],['Galaxy Gate','#3a2466',1]];
+/* things to discover: id, land, x, y, icon, name, fact */
+const THINGS=[
+ ['bug',0,180,520,'🐞','Ladybug','A ladybug has six legs. Can you count to six?'],
+ ['flower',0,420,230,'🌻','Sunflower','Young sunflowers turn to follow the sun across the sky.'],
+ ['crater',1,760,300,'🌑','Crater','Craters are holes made when space rocks crash into the Moon.'],
+ ['steps',1,1060,560,'👣','Footprints','There is no wind on the Moon, so astronauts\u2019 footprints stay for a very long time.'],
+ ['saturn',2,1330,230,'🪐','Saturn','Saturn\u2019s rings are made of ice and rock.'],
+ ['mars',2,1700,540,'🔴','Mars rock','Mars looks red because its dust has rust in it.'],
+ ['sun',3,1900,250,'☀️','The Sun','The Sun is a star. It is the closest star to Earth.'],
+ ['dipper',3,2280,560,'✨','Big Dipper','Star pictures are called constellations. Seven bright stars make the Big Dipper.'],
+ ['milky',4,2520,520,'🌌','Milky Way','We live in the Milky Way, a galaxy with more than 100 billion stars.'],
+ ['hole',4,2880,250,'🕳️','Black hole','A black hole pulls so hard that not even light can get out.']
+].map(([id,l,x,y,icon,name,fact])=>({id,l,x,y,icon,name,fact}));
+/* friends with a challenge: q() makes a new question each time; badge is the first-win reward */
+const orbit=[['A rocket is slower than orbit speed. What happens?',0],['A rocket goes exactly orbit speed. What happens?',1],['A rocket is faster than escape speed. What happens?',2]];
+const NPCS=[
+ {id:'robo',l:0,x:330,y:400,icon:'🤖',name:'Robo',badge:'🔩',hi:'Beep! Can you count with me?',go:'../launchpad/count-the-stars.html',
+  q(){const n=rnd(2,6),t=['🍎','🐟','⭐','🎈'][rnd(0,3)];return{ask:'How many? '+t.repeat(n),c:mix([n-1,n,n+1]),a:n}}},
+ {id:'luna',l:1,x:900,y:430,icon:'🐰',name:'Luna',badge:'🥕',hi:'My rocket has ten seats. Help me fill it!',go:'../moon/make-ten.html',
+  q(){const n=rnd(1,8);return{ask:n+' + ? = 10',c:mix([10-n,11-n,9-n]),a:10-n}}},
+ {id:'comet',l:2,x:1500,y:380,icon:'👩‍🚀',name:'Captain Comet',badge:'☄️',hi:'A year on Mars is about 2 Earth years.',go:'../planets/age-on-other-planets.html',
+  q(){const a=2*rnd(4,8);return{ask:'You are '+a+' on Earth. About how old are you on Mars?',c:mix([a/2,a,a*2]),a:a/2}}},
+ {id:'astra',l:3,x:2100,y:420,icon:'🦉',name:'Astra',badge:'🔭',hi:'Hoo! Every line has a slope.',go:'../stars/line-through-stars.html',
+  q(){const m=rnd(1,4),b=rnd(0,3);return{ask:'What is the slope of the line through (0, '+b+') and (2, '+(b+2*m)+')?',c:mix([m,m+1,2*m+1]),a:m}}},
+ {id:'nova',l:4,x:2700,y:400,icon:'🧑‍🔬',name:'Professor Nova',badge:'💫',hi:'Speed decides where a rocket goes.',go:'../galaxies/launch-an-orbit.html',
+  q(){const[ask,a]=orbit[rnd(0,2)],c=['It falls back down','It circles the Earth','It flies away forever'];return{ask,c,a:c[a]}}}
+];
+const ALL=[...THINGS,...NPCS];
+/* progress stays in this browser only */
+const S=Object.assign({stars:0,badges:[],found:[]},JSON.parse(localStorage.getItem('wo-world')||'{}'));
+const save=()=>{localStorage.setItem('wo-world',JSON.stringify(S));draw()};
+function draw(){
+ $('pack').textContent='⭐ '+S.stars+'   🔍 '+S.found.length+'/'+THINGS.length+'   '+(NPCS.filter(n=>S.badges.includes(n.id)).map(n=>n.badge).join(' ')||'no badges yet');
+ for(const o of ALL)o.el.classList.toggle(o.badge?'won':'seen',(o.badge?S.badges:S.found).includes(o.id));
+}
+function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').style.opacity=0,1800)}
+
+/* build the world */
+LANDS.forEach(([name,bg,dark],i)=>{const d=document.createElement('div');d.className='land'+(dark?' dark':'');d.style.cssText=`left:${i*600}px;background:${bg}`;d.innerHTML='<h2></h2>';d.firstChild.textContent=name;$('world').prepend(d)});
+for(const o of ALL){
+ const b=document.createElement('button');b.className='it'+(o.badge?' npc':'');b.textContent=o.icon;b.style.left=o.x+'px';b.style.top=o.y+'px';
+ b.setAttribute('aria-label',o.badge?'Talk to '+o.name:'Look at the '+o.name);
+ b.onclick=e=>{e.stopPropagation();walkTo(o.x,o.y+50,o)};o.el=b;$('world').append(b);
+}
+
+/* moving: arrow keys or WASD, or tap where to go */
+const P={x:120,y:420},keys=new Set();let tgt=null,goal=null,cam={x:0,y:0},last=0,near=null;
+const walkTo=(x,y,o=null)=>{tgt={x,y};goal=o};
+$('view').onpointerdown=e=>{if(!$('panel').hidden)return;walkTo(e.clientX+cam.x,e.clientY+cam.y)};
+const DIR={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
+addEventListener('keydown',e=>{
+ if(e.key=='Escape')return close();
+ if(!$('panel').hidden)return;
+ if(DIR[e.key]){keys.add(e.key);e.preventDefault()}
+ else if((e.key==' '||e.key=='Enter')&&near&&document.activeElement==document.body){e.preventDefault();open(near)}
+});
+addEventListener('keyup',e=>keys.delete(e.key));
+function step(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;let dx=0,dy=0;
+ for(const k of keys){dx+=DIR[k][0];dy+=DIR[k][1]}
+ if(dx||dy){tgt=null;goal=null}
+ else if(tgt){dx=tgt.x-P.x;dy=tgt.y-P.y;if(Math.hypot(dx,dy)<8){tgt=null;if(goal)open(goal);goal=null;dx=dy=0}}
+ const len=Math.hypot(dx,dy);
+ if(len){P.x=Math.max(30,Math.min(W-30,P.x+dx/len*280*dt));P.y=Math.max(130,Math.min(H-10,P.y+dy/len*280*dt));if(dx)$('me').style.scale=dx<0?'-1 1':'1 1'}
+ $('me').style.left=P.x+'px';$('me').style.top=P.y+'px';
+ cam.x=Math.max(0,Math.min(W-innerWidth,P.x-innerWidth/2));cam.y=Math.max(0,Math.min(H-innerHeight,P.y-innerHeight/2));
+ $('world').style.transform=`translate(${-cam.x}px,${-cam.y}px)`;
+ near=ALL.find(o=>Math.hypot(o.x-P.x,o.y+50-P.y)<90)||null;
+ $('hint').hidden=!near||!$('panel').hidden;if(near)$('hint').textContent='Press Space or tap to '+(near.badge?'talk to '+near.name:'look at the '+near.name.toLowerCase());
+ requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+
+/* talking and rewards */
+function panel(title,html){$('ptitle').textContent=title;$('pbody').replaceChildren(...html);$('panel').hidden=false;keys.clear();$('panel').querySelector('button')?.focus()}
+const el=(tag,text,f)=>{const e=document.createElement(tag);e.textContent=text;if(f)e.onclick=f;return e};
+const row=(...k)=>{const d=el('div');d.className='row';d.append(...k);return d};
+function close(){$('panel').hidden=true;document.activeElement?.blur()}
+function open(o){
+ if(!o.badge){
+  const first=!S.found.includes(o.id);if(first){S.found.push(o.id);S.stars++;save();toast('New discovery! +1 ⭐')}
+  return panel(o.icon+' '+o.name,[el('p',o.fact),row(el('button','OK',close))]);
+ }
+ const ask=()=>{
+  const q=o.q(),say=el('p','');say.setAttribute('aria-live','polite');
+  const pick=c=>()=>{
+   if(c!=q.a){say.textContent='Not quite. Try again!';return}
+   S.stars++;const first=!S.badges.includes(o.id);if(first)S.badges.push(o.id);save();
+   toast(first?'You earned the '+o.badge+' badge! +1 ⭐':'+1 ⭐');
+   panel(o.icon+' '+o.name,[el('p','Yes! '+q.a+' is right.'+(S.badges.length==NPCS.length&&first?' You have every badge. You are a real WonderOrbits explorer!':'')),row(el('button','Another one',ask),el('button','Bye!',close))]);
+  };
+  panel(o.icon+' '+o.name,[el('p',o.hi),el('p',q.ask),say,row(...q.c.map(c=>el('button',c,pick(c))))]);
+  $('pbody').children[1].className='ask';
+ };
+ const go=el('a','Go on an adventure');go.href=o.go;go.className='btn';
+ panel(o.icon+' '+o.name,[el('p',o.hi+' Want to try my challenge?'),row(el('button','Yes!',ask),go,el('button','Not now',close))]);
+}
+draw();
+</script>
+</body>
+</html>
